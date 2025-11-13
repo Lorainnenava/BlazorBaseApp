@@ -25,7 +25,7 @@ validación, manejo de temas, y comunicación con API mediante servicios reutili
 ## 🧱 Arquitectura del Proyecto
 La estructura del proyecto está organizada por responsabilidades para mantener una alta cohesión y bajo acoplamiento:
 
-```json
+```plaintext
 📁 BlazorBaseApp
 │
 ├── 📁 Common
