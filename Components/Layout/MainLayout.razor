@@ -1,0 +1,43 @@
+﻿@inherits LayoutComponentBase
+@inject IJSRuntime JS
+@inject IThemeService ThemeService
+@inject IToastService Toast
+@inject IHttpAdapter httpAdapter
+@inject ILoginService LoginService
+@inject IDialogConfirmService DialogConfirmService
+@inject Blazored.LocalStorage.ILocalStorageService localStorage
+
+<MudThemeProvider IsDarkMode="@ThemeService.IsDarkMode" Theme="@ThemeService.CurrentTheme" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+<MudLayout>
+	<MudAppBar Elevation="1"
+			   Style="background-color: var(--mud-palette-appbar-background); color: var(--mud-palette-text-primary);">
+		<MudIconButton Icon="@Icons.Material.Filled.Menu" Edge="Edge.Start" OnClick="@((e) => DrawerToggle())" />
+		<MudSpacer />
+		<MudIconButton Icon="@(ThemeService.IsDarkMode ? Icons.Material.Filled.DarkMode : Icons.Material.Filled.WbSunny)"
+					   Color="@(ThemeService.IsDarkMode ? Color.Default : Color.Warning)"
+					   Style="@(ThemeService.IsDarkMode ? "color: white;" : null)"
+					   OnClick="@((x) => ToggleTheme())" />
+		<MudMenu Icon="@Icons.Material.Filled.MoreVert" Color="Color.Inherit" Transformorigin="Origin.TopRight">
+			<MudMenuItem Icon="@Icons.Material.Filled.LockReset" Disabled="@IsLoading" OnClick="@(()=> ChangePassword())">Cambiar contraseña</MudMenuItem>
+			<MudMenuItem Icon="@Icons.Material.Filled.Output" Disabled="@IsLoading" OnClick="@(()=> CloseSession())">Cerrar sesión</MudMenuItem>
+		</MudMenu>
+	</MudAppBar>
+	<MudDrawer @bind-Open="@DrawerOpen" Elevation="2"
+			   Style="background-color: var(--mud-palette-primary); color: white;">
+		<MudDrawerHeader>
+			<MudText Typo="Typo.h5" Class="mt-1">Application</MudText>
+		</MudDrawerHeader>
+		<NavMenu />
+	</MudDrawer>
+	<MudMainContent Style="height: 100vh;">
+		<MudContainer DisableGutters="true" Class="p-0 m-0" Style="background-color: var(--mud-palette-background);height: 100%;">
+			<div class="p-4">
+				@Body
+			</div>
+		</MudContainer>
+	</MudMainContent>
+</MudLayout>

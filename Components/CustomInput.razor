@@ -1,0 +1,53 @@
+﻿@typeparam T
+@using System.Linq.Expressions;
+
+<MudTextField T="T"
+              Value="Value"
+              ValueChanged="OnValueChanged"
+              Label="@Label"
+              Mask="@InternalMask"
+              Variant="Variant.Outlined"
+              For="ValueExpression"
+              Style="@Style"
+              Immediate="true"
+              Disabled="@Disabled"
+              Class="@Class" />
+
+@code {
+    [Parameter] public string Label { get; set; } = string.Empty;
+    [Parameter] public IMask? Mask { get; set; }
+    [Parameter] public int? MaxLength { get; set; }
+    [Parameter] public InputTypeEnum? Type { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    // Estos 3 son obligatorios para soportar @bind-Value
+    [Parameter] public T? Value { get; set; }
+    [Parameter] public EventCallback<T?> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<T?>>? ValueExpression { get; set; }
+
+    private IMask? InternalMask { get; set; }
+    private InputTypeEnum InternalType { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        InternalType = Type ?? InputTypeEnum.Alphanumeric;
+
+        InternalMask = Mask ?? InternalType switch
+        {
+            InputTypeEnum.Phone => MaskPatterns.Phone(),
+            InputTypeEnum.Text => MaskPatterns.LettersOnly(MaxLength ?? 20),
+            InputTypeEnum.Number => MaskPatterns.OnlyDigits(MaxLength ?? 20),
+            InputTypeEnum.Email => null,
+            InputTypeEnum.DigitsWithoutLeadingZero => MaskPatterns.DigitsWithoutLeadingZero(MaxLength ?? 20),
+            _ => MaskPatterns.Alphanumeric(MaxLength ?? 20)
+        };
+    }
+
+    private async Task OnValueChanged(T? newValue)
+    {
+        Value = newValue;
+        await ValueChanged.InvokeAsync(newValue);
+    }
+}

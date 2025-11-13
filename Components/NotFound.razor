@@ -1,0 +1,33 @@
+﻿@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<div class="d-flex flex-column justify-content-center align-items-center vh-100 text-center"
+	 style="background: linear-gradient(135deg, #e3f2fd, #f1f8ff);">
+
+	<h1 class="display-1 fw-bold text-primary">404</h1>
+
+	<p class="fs-4 text-secondary mb-2 fw-bold">
+		🚧 Oops... esta página no está disponible.
+	</p>
+
+	<p class="text-muted mb-4" style="max-width: 400px;">
+		La ruta que intentas acceder no existe o ha sido movida.
+	</p>
+
+	<a class="btn btn-primary px-4 py-2 shadow-lg" style="border-radius: 30px; font-family: 'Roboto', sans-serif;" onclick="@OnClick">
+		🏠 Volver al inicio
+	</a>
+</div>
+
+
+@code {
+	public async Task OnClick()
+	{
+		var authState = await AuthProvider.GetAuthenticationStateAsync();
+		var user = authState.User;
+
+		var path = user.Identity?.IsAuthenticated == true ? "/home" : "/";
+		await Task.Delay(100);
+		Navigation.NavigateTo(path, false, true);
+	}
+}

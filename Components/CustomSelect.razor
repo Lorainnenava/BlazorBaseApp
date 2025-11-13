@@ -1,0 +1,71 @@
+﻿@typeparam T
+@using System.Linq.Expressions;
+
+<MudSelect T="int?"
+		   Clearable="true"
+		   Value="Value"
+		   Label="@Label"
+		   Variant="Variant.Outlined"
+		   For="ValueExpression"
+		   Style="@Style"
+		   Disabled="@Disabled"
+		   ValueChanged="OnValueChanged"
+		   Class="@Class">
+	@if (Data.Any())
+	{
+		@foreach (var itemData in Data)
+		{
+			<MudSelectItem T="int?" Value="@GetItemId(itemData)">@GetItemLabel(itemData)</MudSelectItem>
+		}
+	}
+	else
+	{
+		<MudSelectItem T="int?" Disabled="true" Value="null">@("No hay datos")</MudSelectItem>
+	}
+</MudSelect>
+
+@code {
+	[Parameter] public string Label { get; set; } = string.Empty;
+	[Parameter] public string? Style { get; set; }
+	[Parameter] public string? Class { get; set; }
+	[Parameter] public bool Disabled { get; set; }
+	[Parameter] public List<T> Data { get; set; } = [];
+
+	// Estos 3 son obligatorios para soportar @bind-Value
+	[Parameter] public int? Value { get; set; }
+	[Parameter] public EventCallback<int?> ValueChanged { get; set; }
+	[Parameter] public Expression<Func<int?>>? ValueExpression { get; set; }
+
+	private string GetItemLabel(T item)
+	{
+		var prop = typeof(T).GetProperty("Name");
+		if (prop != null)
+		{
+			var value = prop.GetValue(item);
+			return value?.ToString() ?? string.Empty;
+		}
+
+		return item?.ToString() ?? string.Empty;
+	}
+
+	private int? GetItemId(T item)
+	{
+		var prop = typeof(T).GetProperties()
+							.FirstOrDefault(p => p.Name.EndsWith("Id", StringComparison.OrdinalIgnoreCase));
+
+		if (prop != null)
+		{
+			var value = prop.GetValue(item);
+			if (value != null && int.TryParse(value.ToString(), out var id))
+				return id;
+		}
+
+		return 0;
+	}
+
+	private async Task OnValueChanged(int? newValue)
+	{
+		Value = newValue;
+		await ValueChanged.InvokeAsync(newValue);
+	}
+}

@@ -1,0 +1,36 @@
+﻿@inherits LayoutComponentBase
+@inject AuthenticationStateProvider AuthProvider
+@inject NavigationManager Navigation
+
+<MudThemeProvider />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+@if (_isRedirecting)
+{
+	<Loading />
+}
+else
+{
+	<div class="content page-fade">
+		@Body
+	</div>
+}
+
+@code {
+	private bool _isRedirecting = false;
+
+	protected override async Task OnInitializedAsync()
+	{
+		var authState = await AuthProvider.GetAuthenticationStateAsync();
+		var user = authState.User;
+
+		if (user.Identity?.IsAuthenticated == true)
+		{
+			_isRedirecting = true;
+			await Task.Delay(100);
+			Navigation.NavigateTo("/home", false, true);
+		}
+	}
+}

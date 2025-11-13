@@ -1,0 +1,41 @@
+# Build results
+bin/
+obj/
+out/
+
+# User-specific files
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Rider IDE
+.idea/
+*.iml
+
+# Visual Studio Code
+.vscode/
+
+# Visual Studio
+.vs/
+*.dbmdl
+*.VC.db
+*.VC.VC.opendb
+
+# npm / Node modules (si usas frontend con npm)
+node_modules/
+
+# Logs
+*.log
+
+# Blazor / WebAssembly
+wwwroot/_framework/
+wwwroot/**/*.blazor.*.js
+wwwroot/**/*.blazor.*.json
+
+# DotNet Watch
+.dotnet/
+
+# Local settings / secrets
+appsettings.Local.json
+*.Local.json

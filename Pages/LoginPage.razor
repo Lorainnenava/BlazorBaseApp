@@ -1,0 +1,56 @@
+﻿@page "/"
+@using BlazorBaseApp.Services
+@layout EmptyLayout
+@inject IToastService Toast
+@inject IHttpAdapter httpAdapter
+@inject NavigationManager NavigationManager;
+@inject ILoginService LoginService;
+
+<MudGrid Class="fill-grid">
+	<MudHidden Breakpoint="Breakpoint.SmAndDown">
+		<MudItem sm="6" Style="height: 100%;">
+			<div style="height: 100%; width: 100%;">
+				<img src="images/login.jpg"
+					 alt="imgLogin"
+					 style="object-fit: cover; width: 100%; height: 100%; display: block;" />
+			</div>
+		</MudItem>
+	</MudHidden>
+
+	<MudItem xs="12" sm="6" Style="padding: 0; margin: 0; height: 100%; display: flex; align-items: center; justify-content: center;">
+		<MudContainer Style="width:100%;" Class="d-flex flex-column justify-content-center align-items-center">
+			<MudText Typo="Typo.h3" Class="pb-7 fw-semibold">Bienvenido</MudText>
+
+			<MudForm Model="@Model" @ref="@form" Validation="@(_validator.ValidateValue)" Style="width:100%;">
+
+				<CustomInput Label="Correo" @bind-Value="Model.Email" Disabled="@IsLoading" Type="InputTypeEnum.Email" />
+				<MudTextField @bind-Value="Model.Password"
+							  Label="Contraseña"
+							  For="(() => Model.Password)"
+							  InputType="TypeInput"
+							  Adornment="Adornment.End"
+							  AdornmentIcon="@(TypeInput == InputType.Password
+										  ? Icons.Material.Filled.Visibility
+										  : Icons.Material.Filled.VisibilityOff)"
+							  OnAdornmentClick="@TogglePasswordVisibility"
+							  Immediate="true"
+							  Mask="MaskPatterns.OnlyDigits(10)"
+							  Disabled="@IsLoading"
+							  Variant="Variant.Outlined" />
+
+				<MudButton FullWidth=true
+						   Type="Submit"
+						   Variant="Variant.Filled"
+						   Color="Color.Primary"
+						   Class="ml-auto mt-2"
+						   OnClick="@(async ()=> await Submit())"
+						   Disabled="@IsLoading">Iniciar sesión</MudButton>
+			</MudForm>
+
+			<div Class="d-flex gap-2 pt-4">
+				<MudText Typo="Typo.subtitle2">No tienes cuenta aun?</MudText>
+				<MudLink Href="/Registrarse" Typo="Typo.body2" Underline="Underline.Always" Disabled="@IsLoading">Registrate</MudLink>
+			</div>
+		</MudContainer>
+	</MudItem>
+</MudGrid>

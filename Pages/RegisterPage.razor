@@ -1,0 +1,115 @@
+﻿@page "/Registrarse"
+@inject IToastService Toast
+@inject IHttpAdapter httpAdapter
+@inject NavigationManager NavigationManager
+@inject IDialogConfirmService DialogConfirmService
+@layout EmptyLayout
+@inject Blazored.LocalStorage.ILocalStorageService localStorage
+
+@if (IsLoadingSelect)
+{
+	<Loading />
+}
+else
+{
+	<MudGrid Class="fill-grid">
+		<MudHidden Breakpoint="Breakpoint.SmAndDown">
+			<MudItem sm="6" Style="height: 100%;">
+				<div style="height: 100%; width: 100%;">
+					<img src="images/register.jpg"
+						 alt="imgRegister"
+						 style="object-fit: cover; width: 100%; height: 100%; display: block;" />
+				</div>
+			</MudItem>
+		</MudHidden>
+
+		<MudItem xs="12" sm="6" Style="padding: 0; margin: 0; height: 100%; display: flex; align-items: center; justify-content: center;">
+			<MudContainer Style="width:100%; height: 100vh; overflow-y: auto; padding: 2rem;"
+						  Class="d-flex flex-column align-items-center justify-content-start">
+				@if (!IsValidating)
+				{
+					// Formulario de registro
+					<MudText Typo="Typo.h3" Class="pb-7 fw-semibold">Registrarse</MudText>
+
+					<MudForm Model="@ModelRegister" @ref="@formRegister" Validation="@(PropertyValidatorRegister?.ValidateValue)" Style="width:100%;">
+
+						<div class="d-flex gap-2">
+							<CustomInput Label="Primer nombre" @bind-Value="ModelRegister.FirstName" Disabled="@IsLoading" />
+							<CustomInput Label="Segundo nombre" @bind-Value="ModelRegister.MiddleName" Disabled="@IsLoading" />
+						</div>
+						<div class="d-flex gap-2">
+							<CustomInput Label="Primer apellido" @bind-Value="ModelRegister.LastName" Disabled="@IsLoading" />
+							<CustomInput Label="Segundo apellido" @bind-Value="ModelRegister.SecondName" Disabled="@IsLoading" />
+						</div>
+						<CustomInput Label="Correo" @bind-Value="ModelRegister.Email" Type="InputTypeEnum.Email" Disabled="@IsLoading" />
+						<MudTextField @bind-Value="ModelRegister.Password"
+									  Label="Contraseña"
+									  For="(() => ModelRegister.Password)"
+									  InputType="TypeInput"
+									  Adornment="Adornment.End"
+									  AdornmentIcon="@(TypeInput == InputType.Password
+										  ? Icons.Material.Filled.Visibility
+										  : Icons.Material.Filled.VisibilityOff)"
+									  OnAdornmentClick="@TogglePasswordVisibility"
+									  Immediate="true"
+									  Disabled="@IsLoading"
+									  Mask="MaskPatterns.OnlyDigits(10)"
+									  Variant="Variant.Outlined" />
+						<div class="d-flex gap-2">
+							<div style="flex: 1;">
+								<CustomSelect Label="Tipo de identificación"
+											  @bind-Value="ModelRegister.IdentificationTypeId"
+											  Data="@IdentificationTypes"
+											  Disabled="@IsLoading" />
+							</div>
+						</div>
+						<CustomInput Label="N° de identificación" @bind-Value="ModelRegister.IdentificationNumber" MaxLength="12" Disabled="@IsLoading" />
+						<div class="d-flex gap-2">
+							<div style="flex: 1; min-width: 0;">
+								<CustomSelect Label="Genero"
+											  @bind-Value="ModelRegister.GenderId"
+											  Data="@Genders"
+											  Disabled="@IsLoading" />
+							</div>
+							<div style="flex: 1;">
+								<MudDatePicker Label="Fecha de nacimiento"
+											   @bind-Date="ModelRegister.DateOfBirthInput"
+											   For="(() => ModelRegister.DateOfBirthInput)"
+											   Disabled="@IsLoading" />
+							</div>
+						</div>
+						<CustomInput Label="Telefono" @bind-Value="ModelRegister.Phone" Mask="@MaskPatterns.Phone()" Disabled="@IsLoading" />
+
+						<MudButton FullWidth=true Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto mt-4" OnClick="@(async () => await Submit())" Disabled="@IsLoading">Registrarse</MudButton>
+					</MudForm>
+
+					<div Class="d-flex gap-2 pt-4">
+						<MudText Typo="Typo.subtitle2">Ya tienes una cuenta?</MudText>
+						<MudLink Href="" Typo="Typo.body2" Underline="Underline.Always" Disabled="@IsLoading">Inicia sesión</MudLink>
+					</div>
+				}
+				else
+				{
+					// Formulario de validación
+					<MudText Typo="Typo.h3" Class="pb-7 fw-semibold">Validar tu cuenta</MudText>
+					<div class="d-flex">
+						<MudText Typo="Typo.subtitle2">
+							Porfavor ingresa el codigo que fue enviado al correo 
+						</MudText>
+						<MudText Typo="Typo.subtitle2">@Email</MudText>
+					</div>
+					<MudForm Model="@ModelUserValidate" @ref="@formUserValidate" Validation="@(PropertyValidatorUserValidate?.ValidateValue)" Style="width:100%;">
+						<CustomInput Label="Codigo de validación" @bind-Value="ModelUserValidate.CodeValidation" Disabled="@IsLoading" Type="InputTypeEnum.Number" MaxLength="5" />
+
+						<MudButton FullWidth=true Variant="Variant.Filled" Color="Color.Primary" Class="ml-auto mt-4" OnClick="@(async () => await ValidateUser())" Disabled="@IsLoading">Validar</MudButton>
+					</MudForm>
+
+					<div Class="d-flex gap-2 pt-4">
+						<MudText Typo="Typo.subtitle2">No haz recibido el codigo?</MudText>
+						<MudLink Href="Registrarse" Typo="Typo.body2" Underline="Underline.Always" Disabled="@IsLoading" OnClick="@(async () => await ResendCode())">Reenviar</MudLink>
+					</div>
+				}
+			</MudContainer>
+		</MudItem>
+	</MudGrid>
+}
